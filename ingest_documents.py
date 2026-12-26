@@ -23,6 +23,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from app.ingestion.chunking import CHUNK_SIZE, make_chunks
+from app.ingestion.extractors import extract_document, file_format
+
 DEFAULT_RAW_ROOT = Path("data/raw")
 DEFAULT_OUTPUT_DIR = Path("data/processed")
 SUPPORTED_EXTENSIONS = frozenset({".pdf", ".docx", ".txt", ".md", ".markdown"})
@@ -89,16 +92,6 @@ def discover_files(raw_root: Path) -> list[Path]:
     files.sort(key=lambda p: p.relative_to(raw_root).as_posix())
     return files
 
-
-def file_format(path: Path) -> str:
-    suffix = path.suffix.lower()
-    if suffix == ".markdown":
-        return "markdown"
-    return suffix.lstrip(".")
-
-
-from app.ingestion.chunking import CHUNK_SIZE, make_chunks
-from app.ingestion.extractors import extract_document, file_format
 
 
 def build_document_records(
