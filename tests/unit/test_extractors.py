@@ -69,12 +69,12 @@ def test_docx_extraction_preserves_paragraph_and_table_content(tmp_path: Path):
 
 
 def test_real_pdf_native_text_extraction(tmp_path: Path):
-    import fitz
+    import pymupdf
 
     from app.ingestion.extractors.pdf import extract_pdf
 
     source = tmp_path / "native.pdf"
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
     page.insert_text((72, 72), "This is a native text PDF page with enough characters.")
     document.save(source)
