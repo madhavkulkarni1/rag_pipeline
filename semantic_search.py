@@ -172,63 +172,10 @@ def cosine_similarity(query: list[float], document: list[float]) -> float:
 
 
 def embed_query(query_text: str, api_key: str) -> list[float]:
-    payload = {
-        "model": MODEL,
-        "content": {"parts": [{"text": query_text}]},
-        "taskType": TASK_TYPE,
-        "outputDimensionality": EXPECTED_DIMENSIONS,
-    }
+    """Backward-compatible wrapper for the application Gemini provider."""
+    from app.embeddings.gemini import embed_query as provider_embed_query
 
-    request = urllib.request.Request(
-        ENDPOINT,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-        },
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-            raw_body = response.read().decode("utf-8")
-    except urllib.error.HTTPError as error:
-        detail = ""
-        try:
-            detail = error.read().decode("utf-8", errors="replace").strip()
-        except Exception:
-            detail = ""
-        message = f"Gemini API HTTP error {error.code}."
-        if detail:
-            # Include API error body for debugging, but it should not contain the key.
-            message += f" Response: {detail}"
-        raise RuntimeError(message) from error
-    except urllib.error.URLError as error:
-        raise RuntimeError(f"Network error while calling Gemini API: {error.reason}") from error
-    except TimeoutError as error:
-        raise RuntimeError("Gemini API request timed out.") from error
-
-    try:
-        result = json.loads(raw_body)
-    except json.JSONDecodeError as error:
-        raise RuntimeError("Gemini API returned malformed JSON.") from error
-
-    embedding_obj = result.get("embedding")
-    if not isinstance(embedding_obj, dict):
-        raise RuntimeError("Gemini API response missing 'embedding' object.")
-    values = embedding_obj.get("values")
-    if not isinstance(values, list):
-        raise RuntimeError("Gemini API response missing 'embedding.values' list.")
-    if len(values) != EXPECTED_DIMENSIONS:
-        raise RuntimeError(
-            f"Query embedding dimension mismatch: expected {EXPECTED_DIMENSIONS}, got {len(values)}."
-        )
-    if not all(is_number(value) for value in values):
-        raise RuntimeError("Query embedding contains non-numeric or non-finite values.")
-
-    return [float(value) for value in values]
-
-
+    return provider_embed_query(query_text, api_key)
 def rank_chunks(
     query_embedding: list[float],
     chunks: list[dict[str, Any]],
