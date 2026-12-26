@@ -85,6 +85,24 @@ def test_embed_batch_builds_document_task_payload(monkeypatch):
     assert captured["timeout"] == 90
 
 
+def test_embed_query_uses_retrieval_query_task(monkeypatch):
+    captured = {}
+    class Response:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self): return json.dumps({"embedding": {"values": [0.2] * 768}}).encode()
+    def fake_urlopen(request, timeout):
+        captured["payload"] = json.loads(request.data)
+        captured["timeout"] = timeout
+        return Response()
+    monkeypatch.setattr(gemini.urllib.request, "urlopen", fake_urlopen)
+    result = gemini.embed_query("find a policy", "test-key")
+    assert len(result) == 768
+    assert captured["payload"]["taskType"] == "RETRIEVAL_QUERY"
+    assert captured["payload"]["outputDimensionality"] == 768
+    assert captured["payload"]["content"]["parts"][0]["text"] == "find a policy"
+
+
 def test_embed_all_chunks_uses_cache_without_api_calls(monkeypatch):
     chunk = sample_chunk()
     key = gemini.cache_key(chunk["text"], gemini.MODEL, 768)
