@@ -10,8 +10,7 @@ A content-addressed cache keyed by (text, model, dimensions, task type) avoids
 re-embedding unchanged chunks on reruns. Successful batches are persisted to
 that cache atomically after every batch. Requests are paced to at most 80
 embedding inputs per rolling 60-second window, and HTTP 429 retryDelay values
-are respected. API keys are read exclusively via semantic_search.load_api_key
-(GEMINI_API_KEY) and are never printed or logged.
+are respected. API keys are read from GEMINI_API_KEY only when the CLI runs and are never printed or logged.
 """
 
 from __future__ import annotations
