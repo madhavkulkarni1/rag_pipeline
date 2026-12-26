@@ -36,11 +36,11 @@ def extract_page(
 def extract_pdf(path, *, min_native_chars: int = 40, dpi: int = 300,
                 language: str = "eng", tesseract_cmd: str | None = None):
     """Extract one record per PDF page; caller owns the source path."""
-    import fitz
+    import pymupdf
 
     records = []
     methods = set()
-    with fitz.open(path) as document:
+    with pymupdf.open(path) as document:
         for index, page in enumerate(document):
             text, method = extract_page(
                 page, min_native_chars=min_native_chars, dpi=dpi,
