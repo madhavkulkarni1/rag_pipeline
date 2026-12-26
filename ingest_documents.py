@@ -97,153 +97,8 @@ def file_format(path: Path) -> str:
     return suffix.lstrip(".")
 
 
-# The chunking functions below mirror chunk_pdf.make_chunks / split_oversized
-# (CHUNK_SIZE=900, paragraph-aware with sentence and hard-split fallbacks).
-# chunk_pdf.py executes file I/O at import time, so it cannot be imported
-# without rewriting root-level chunks.jsonl; keeping the identical algorithm
-# here avoids import-time side effects while preserving existing behavior.
-
-def split_oversized(paragraph: str) -> list[str]:
-    sentences = re.split(r"(?<=[.!?])\s+", paragraph)
-    result: list[str] = []
-    current = ""
-
-    for sentence in sentences:
-        if len(sentence) > CHUNK_SIZE:
-            if current:
-                result.append(current)
-                current = ""
-            result.extend(
-                sentence[i : i + CHUNK_SIZE]
-                for i in range(0, len(sentence), CHUNK_SIZE)
-            )
-            continue
-
-        candidate = f"{current} {sentence}".strip()
-        if len(candidate) <= CHUNK_SIZE:
-            current = candidate
-        else:
-            if current:
-                result.append(current)
-            current = sentence
-
-    if current:
-        result.append(current)
-
-    return result
-
-
-def make_chunks(text: str) -> list[str]:
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-
-    units: list[str] = []
-    for paragraph in paragraphs:
-        if len(paragraph) > CHUNK_SIZE:
-            units.extend(split_oversized(paragraph))
-        else:
-            units.append(paragraph)
-
-    chunks: list[str] = []
-    current = ""
-    for unit in units:
-        candidate = f"{current}\n\n{unit}".strip()
-        if len(candidate) <= CHUNK_SIZE:
-            current = candidate
-        else:
-            if current:
-                chunks.append(current)
-            current = unit
-
-    if current:
-        chunks.append(current)
-
-    return chunks
-
-
-def extract_pdf_document(path: Path) -> tuple[list[dict[str, Any]], str]:
-    """Reuse extract_pdf.extract_page including its 300 DPI Tesseract OCR fallback."""
-    import fitz
-
-    import extract_pdf
-
-    records: list[dict[str, Any]] = []
-    methods: set[str] = set()
-    with fitz.open(path) as pdf:
-        for index, page in enumerate(pdf):
-            text, method = extract_pdf.extract_page(page)
-            methods.add(method)
-            records.append(
-                {
-                    "page_number": index + 1,
-                    "extraction_method": method,
-                    "text": text.strip(),
-                }
-            )
-    return records, ",".join(sorted(methods))
-
-
-def extract_docx_document(path: Path) -> list[dict[str, Any]]:
-    """Preserve paragraph and table content in body order, including table cells."""
-    from docx import Document
-    from docx.oxml.ns import qn
-    from docx.table import Table
-    from docx.text.paragraph import Paragraph
-
-    document = Document(str(path))
-    blocks: list[str] = []
-
-    for child in document.element.body.iterchildren():
-        if child.tag == qn("w:p"):
-            text = Paragraph(child, document).text.strip()
-            if text:
-                blocks.append(text)
-        elif child.tag == qn("w:tbl"):
-            table = Table(child, document)
-            rows: list[str] = []
-            for row in table.rows:
-                cells: list[str] = []
-                seen_tc: set[Any] = set()
-                for cell in row.cells:
-                    # Skip repeated cell elements produced by horizontal merges.
-                    if cell._tc in seen_tc:
-                        continue
-                    seen_tc.add(cell._tc)
-                    cells.append(" ".join(cell.text.split()))
-                row_text = " | ".join(cells).strip()
-                if row_text:
-                    rows.append(row_text)
-            if rows:
-                blocks.append("\n".join(rows))
-
-    return [
-        {
-            "page_number": None,
-            "extraction_method": "docx",
-            "text": "\n\n".join(blocks),
-        }
-    ]
-
-
-def extract_plain_text_document(path: Path, fmt: str) -> list[dict[str, Any]]:
-    text = path.read_text(encoding="utf-8").lstrip("\ufeff").strip()
-    return [
-        {
-            "page_number": None,
-            "extraction_method": fmt,
-            "text": text,
-        }
-    ]
-
-
-def extract_document(path: Path, raw_root: Path) -> tuple[list[dict[str, Any]], str]:
-    fmt = file_format(path)
-    if fmt == "pdf":
-        return extract_pdf_document(path)
-    if fmt == "docx":
-        return extract_docx_document(path), "docx"
-    if fmt in {"txt", "md", "markdown"}:
-        return extract_plain_text_document(path, fmt), fmt
-    raise ValueError(f"Unsupported file format for {path}")
+from app.ingestion.chunking import CHUNK_SIZE, make_chunks
+from app.ingestion.extractors import extract_document, file_format
 
 
 def build_document_records(
@@ -257,7 +112,7 @@ def build_document_records(
     sha256 = sha256_file(path)
 
     try:
-        extracted, extraction_method = extract_document(path, raw_root)
+        extracted, extraction_method = extract_document(path)
     except UnicodeDecodeError as exc:
         raise ValueError(f"Invalid UTF-8 in {relative_path}: {exc}") from exc
     except Exception as exc:
