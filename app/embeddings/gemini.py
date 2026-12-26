@@ -37,6 +37,7 @@ DEFAULT_CACHE = Path("data/processed/embedding_cache.jsonl")
 MODEL = "models/gemini-embedding-001"
 DIMENSIONS = 768
 TASK_TYPE = "RETRIEVAL_DOCUMENT"
+QUERY_TASK_TYPE = "RETRIEVAL_QUERY"
 BATCH_SIZE = 10
 REQUEST_TIMEOUT_SECONDS = 90
 MAX_ATTEMPTS = 3
@@ -397,6 +398,51 @@ def embed_batch(
             raise RuntimeError(f"{context}: embedding entry is not an object.")
         vectors.append(validate_vector(item.get("values"), dimensions, context))
     return vectors
+
+
+def embed_query(query_text: str, api_key: str) -> list[float]:
+    """Create a RETRIEVAL_QUERY vector using the same Gemini model and dimensions."""
+    if not isinstance(query_text, str) or not query_text.strip():
+        raise ValueError("Query text must be a non-empty string.")
+    payload = {
+        "model": MODEL,
+        "content": {"parts": [{"text": query_text}]},
+        "taskType": QUERY_TASK_TYPE,
+        "outputDimensionality": DIMENSIONS,
+    }
+    request = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            raw_body = response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        detail = ""
+        try:
+            detail = error.read().decode("utf-8", errors="replace").strip()
+        except Exception:
+            pass
+        if api_key:
+            detail = detail.replace(api_key, "[REDACTED]")
+        message = f"Gemini API HTTP error {error.code}."
+        if detail:
+            message += f" Response: {detail}"
+        raise RuntimeError(message) from error
+    except urllib.error.URLError as error:
+        raise RuntimeError(f"Network error while calling Gemini API: {error.reason}") from error
+    except TimeoutError as error:
+        raise RuntimeError("Gemini API request timed out.") from error
+    try:
+        result = json.loads(raw_body)
+    except json.JSONDecodeError as error:
+        raise RuntimeError("Gemini API returned malformed JSON.") from error
+    embedding_obj = result.get("embedding") if isinstance(result, dict) else None
+    if not isinstance(embedding_obj, dict):
+        raise RuntimeError("Gemini API response missing 'embedding' object.")
+    return validate_vector(embedding_obj.get("values"), DIMENSIONS, "Query embedding")
 
 
 def embed_all_chunks(
