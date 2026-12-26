@@ -1,0 +1,20 @@
+# API/configuration
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+# Document ingestion/OCR
+pymupdf
+pytesseract
+Pillow
+python-docx
+# Embeddings/vector retrieval
+google-genai
+qdrant-client
+# Planned AWS/relational integrations
+boto3
+SQLAlchemy
+psycopg[binary]
+# Tests
+pytest
+httpx
