@@ -33,10 +33,5 @@ def extract_docx(path: str | Path) -> list[dict[str, Any]]:
                 if row_text:
                     rows.append(row_text)
             if rows:
-                blocks.append("\\n".join(rows))
-
-    return [{
-        "page_number": None,
-        "extraction_method": "docx",
-        "text": "\\n\\n".join(blocks),
-    }]
+                blocks.append("\n".join(rows))
+    return [{"page_number": None, "extraction_method": "docx", "text": "\n\n".join(blocks)}]
