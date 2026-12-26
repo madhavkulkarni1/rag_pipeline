@@ -66,3 +66,43 @@ def test_docx_extraction_preserves_paragraph_and_table_content(tmp_path: Path):
     assert records[0]["page_number"] is None
     assert records[0]["extraction_method"] == "docx"
     assert records[0]["text"] == "Before table\n\nLeft | Right\n\nAfter table"
+
+
+def test_real_pdf_native_text_extraction(tmp_path: Path):
+    import fitz
+
+    from app.ingestion.extractors.pdf import extract_pdf
+
+    source = tmp_path / "native.pdf"
+    document = fitz.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "This is a native text PDF page with enough characters.")
+    document.save(source)
+    document.close()
+
+    records, method = extract_pdf(source)
+    assert method == "native"
+    assert len(records) == 1
+    assert records[0]["page_number"] == 1
+    assert records[0]["extraction_method"] == "native"
+    assert "native text PDF" in records[0]["text"]
+
+
+def test_real_pdf_ocr_fallback_path(tmp_path: Path, monkeypatch):
+    import fitz
+    import pytesseract
+
+    from app.ingestion.extractors.pdf import extract_pdf
+
+    source = tmp_path / "scanned.pdf"
+    document = fitz.open()
+    document.new_page()
+    document.save(source)
+    document.close()
+
+    monkeypatch.setattr(pytesseract, "image_to_string", lambda image, lang: "Recognized scanned text")
+    records, method = extract_pdf(source)
+    assert method == "ocr"
+    assert len(records) == 1
+    assert records[0]["extraction_method"] == "ocr"
+    assert records[0]["text"] == "Recognized scanned text"
