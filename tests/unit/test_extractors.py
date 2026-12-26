@@ -54,3 +54,22 @@ def test_unsupported_format_is_rejected(tmp_path: Path):
         assert "Unsupported file format" in str(error)
     else:
         raise AssertionError("Expected unsupported format error")
+
+
+def test_docx_extraction_preserves_paragraph_and_table_content(tmp_path: Path):
+    from docx import Document
+
+    source = tmp_path / "sample.docx"
+    document = Document()
+    document.add_paragraph("Before table")
+    table = document.add_table(rows=1, cols=2)
+    table.cell(0, 0).text = "Left"
+    table.cell(0, 1).text = "Right"
+    document.add_paragraph("After table")
+    document.save(source)
+
+    records, method = extract_document(source)
+    assert method == "docx"
+    assert records[0]["page_number"] is None
+    assert records[0]["extraction_method"] == "docx"
+    assert records[0]["text"] == "Before table\\n\\nLeft | Right\\n\\nAfter table"
