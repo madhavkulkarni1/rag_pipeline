@@ -190,7 +190,7 @@ def validate_vector(values: Any, dimensions: int, context: str) -> list[float]:
         raise RuntimeError(
             f"{context}: expected {dimensions} dimensions, got {len(values)}."
         )
-    if not all(semantic_search.is_number(value) for value in values):
+    if not all(is_number(value) for value in values):
         raise RuntimeError(f"{context}: embedding contains non-numeric or non-finite values.")
     return [float(value) for value in values]
 
