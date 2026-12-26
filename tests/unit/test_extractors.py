@@ -18,12 +18,9 @@ def test_pdf_ocr_fallback(monkeypatch):
     class Pixmap:
         width = 1
         height = 1
-        samples = b"\\x00\\x00\\x00"
+        samples = b"\x00\x00\x00"
 
-    page = SimpleNamespace(
-        get_text=lambda mode: "short",
-        get_pixmap=lambda **kwargs: Pixmap(),
-    )
+    page = SimpleNamespace(get_text=lambda mode: "short", get_pixmap=lambda **kwargs: Pixmap())
     monkeypatch.setattr(pytesseract, "image_to_string", lambda image, lang: " OCR text ")
     text, method = extract_page(page)
     assert (text, method) == ("OCR text", "ocr")
@@ -31,14 +28,10 @@ def test_pdf_ocr_fallback(monkeypatch):
 
 def test_text_extraction_strips_bom_and_whitespace(tmp_path: Path):
     source = tmp_path / "sample.md"
-    source.write_text("\\ufeff  body text  ", encoding="utf-8")
+    source.write_text("\ufeff  body text  ", encoding="utf-8")
     records, method = extract_document(source)
     assert method == "md"
-    assert records == [{
-        "page_number": None,
-        "extraction_method": "md",
-        "text": "body text",
-    }]
+    assert records == [{"page_number": None, "extraction_method": "md", "text": "body text"}]
 
 
 def test_markdown_extension_normalization():
@@ -72,4 +65,4 @@ def test_docx_extraction_preserves_paragraph_and_table_content(tmp_path: Path):
     assert method == "docx"
     assert records[0]["page_number"] is None
     assert records[0]["extraction_method"] == "docx"
-    assert records[0]["text"] == "Before table\\n\\nLeft | Right\\n\\nAfter table"
+    assert records[0]["text"] == "Before table\n\nLeft | Right\n\nAfter table"
