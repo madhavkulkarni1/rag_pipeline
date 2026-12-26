@@ -1,0 +1,493 @@
+{
+  "dataset_name": "Multi-document retrieval evaluation across 22 Madhav's Chocolate Factory documents",
+  "source_file": "data/processed/chunks.jsonl",
+  "relevance_convention": {
+    "scale": {
+      "2": "Directly answers the query: the chunk states the specific role, rule, requirement, or procedure asked about.",
+      "1": "Supporting context: the chunk adds related detail, a neighboring rule, or a cross-reference that helps answer the query but is not the primary answer on its own.",
+      "0": "Not relevant to the query; omitted chunk IDs are treated as 0."
+    },
+    "judgement_method": "Manual judgement from actual chunk text across all 354 chunks in the 22-document data/processed/chunks.jsonl corpus, independent of Gemini cosine similarity scores. Similarity scores are only used to rank retrieved chunks, never as ground-truth relevance labels.",
+    "binary_relevance_threshold": 1,
+    "graded_metric": "nDCG@5 uses grades {0, 1, 2} with gain (2^grade - 1) and log2(rank + 1) discount.",
+    "rank_cutoff": 5
+  },
+  "queries": [
+    {
+      "query_id": "p1",
+      "query": "What are the four information classification tiers and how is Restricted data handled?",
+      "relevance": {
+        "doc_9d5ef29d8825f34a:chunk-5": 2,
+        "doc_9d5ef29d8825f34a:chunk-6": 2,
+        "doc_9d5ef29d8825f34a:chunk-7": 2,
+        "doc_9d5ef29d8825f34a:chunk-1": 1,
+        "doc_e7db11402246f565:chunk-6": 1,
+        "doc_e7db11402246f565:chunk-8": 1
+      },
+      "rationale": "doc_9d5ef29d8825f34a:chunk-5 (grade 2): Public and Internal tier definitions, examples, storage and sharing rules; doc_9d5ef29d8825f34a:chunk-6 (grade 2): Confidential and Restricted tier definitions and need-to-know external sharing rules; doc_9d5ef29d8825f34a:chunk-7 (grade 2): Restricted examples, encrypted isolated repositories, MFA, no personal downloads, never plain email/WhatsApp/SMS; doc_9d5ef29d8825f34a:chunk-1 (grade 1): Policy owner and applicability to all staff, contractors and vendors; doc_e7db11402246f565:chunk-6 (grade 1): Employee sensitive info mapped to Restricted with role-locked handling; doc_e7db11402246f565:chunk-8 (grade 1): Recipes and QC specs classified Restricted with zero local downloads."
+    },
+    {
+      "query_id": "p2",
+      "query": "What are the password length and rotation requirements for standard and privileged accounts?",
+      "relevance": {
+        "doc_9d5ef29d8825f34a:chunk-8": 2,
+        "doc_9d5ef29d8825f34a:chunk-9": 2,
+        "doc_9d5ef29d8825f34a:chunk-10": 2,
+        "doc_815bee5d5fff1eb9:chunk-14": 1,
+        "doc_815bee5d5fff1eb9:chunk-18": 1
+      },
+      "rationale": "doc_9d5ef29d8825f34a:chunk-8 (grade 2): 12 characters standard, 16 characters for IT Administrator/Finance/ERP super-user, 180-day privileged rotation, no reuse of last 5; doc_9d5ef29d8825f34a:chunk-9 (grade 2): No password sharing, sticky notes or plain-text files, with shop-floor kiosk exception; MFA mandatory; 15-minute lockout after 5 failed attempts; doc_9d5ef29d8825f34a:chunk-10 (grade 2): Administrative laptops lock after 5 minutes and shop-floor terminals after 10 minutes of inactivity; acceptable device use; doc_815bee5d5fff1eb9:chunk-14 (grade 1): IT-issued temporary passwords must change at first login and expire within 24 hours; doc_815bee5d5fff1eb9:chunk-18 (grade 1): Privileged accounts require hardware keys or authenticator-app MFA, no SMS OTP, with session logging."
+    },
+    {
+      "query_id": "p3",
+      "query": "Who approves remote access and what are the BYOD rules for personal smartphones?",
+      "relevance": {
+        "doc_9d5ef29d8825f34a:chunk-13": 2,
+        "doc_9d5ef29d8825f34a:chunk-14": 1,
+        "doc_9d5ef29d8825f34a:chunk-9": 1,
+        "doc_815bee5d5fff1eb9:chunk-13": 1
+      },
+      "rationale": "doc_9d5ef29d8825f34a:chunk-13 (grade 2): VPN with MFA required off-site, public Wi-Fi must use VPN, remote eligibility approved by Department Head and Head of IT; no Restricted data on BYOD; 6-digit passcode; doc_9d5ef29d8825f34a:chunk-14 (grade 1): Up-to-date OS patches, remote-wipe consent for work container, and revocation/wipe on exit; doc_9d5ef29d8825f34a:chunk-9 (grade 1): MFA mandatory for remote VPN connections; doc_815bee5d5fff1eb9:chunk-13 (grade 1): External vendor remote maintenance disabled by default and enabled only under active IT supervision."
+    },
+    {
+      "query_id": "p4",
+      "query": "What approvals are needed for an external auditor to access the Recipe Vault, and how long can temporary accounts last?",
+      "relevance": {
+        "doc_815bee5d5fff1eb9:chunk-11": 2,
+        "doc_815bee5d5fff1eb9:chunk-12": 2,
+        "doc_815bee5d5fff1eb9:chunk-10": 1,
+        "doc_815bee5d5fff1eb9:chunk-15": 1,
+        "doc_815bee5d5fff1eb9:chunk-13": 1
+      },
+      "rationale": "doc_815bee5d5fff1eb9:chunk-11 (grade 2): Restricted Data Access requires Department Head + Managing Director & COO + Head of IT, 5 business days SLA; doc_815bee5d5fff1eb9:chunk-12 (grade 2): Hard auto-expiry maximum 90 days seasonal / 180 days contractors, naming convention, Department Head as Account Sponsor; doc_815bee5d5fff1eb9:chunk-10 (grade 1): Elevated access requests must use the IT Access Request Form; verbal or WhatsApp requests not accepted; doc_815bee5d5fff1eb9:chunk-15 (grade 1): Quarterly recertification of Privileged/Admin Accounts & Recipe Vault with revocation within 24 hours; doc_815bee5d5fff1eb9:chunk-13 (grade 1): Remote access for external equipment vendors is supervised and limited to maintenance windows."
+    },
+    {
+      "query_id": "p5",
+      "query": "How are departing employees' digital accounts revoked and what happens to their mailbox?",
+      "relevance": {
+        "doc_815bee5d5fff1eb9:chunk-16": 2,
+        "doc_815bee5d5fff1eb9:chunk-17": 2,
+        "doc_9d5ef29d8825f34a:chunk-14": 1,
+        "doc_9d5ef29d8825f34a:chunk-20": 1,
+        "doc_e7db11402246f565:chunk-16": 1
+      },
+      "rationale": "doc_815bee5d5fff1eb9:chunk-16 (grade 2): Internal transfer removes old access first; new permissions require new Reporting Manager approval; resignation accounts disabled by 18:00 IST on last working day; doc_815bee5d5fff1eb9:chunk-17 (grade 2): Involuntary termination revoked within 15 minutes of notification; departing email converted to inactive shared mailbox for 90 days then archived; doc_9d5ef29d8825f34a:chunk-14 (grade 1): On resignation or termination IT revokes access and wipes the corporate app container from personal devices; doc_9d5ef29d8825f34a:chunk-20 (grade 1): RACI assigns IT Support/Admin and Head of IT responsibility for immediate revocation on exit, with HR notifying IT; doc_e7db11402246f565:chunk-16 (grade 1): Old laptops, hard drives and warehouse scanners undergo certified data wipe or destruction at end-of-life."
+    },
+    {
+      "query_id": "p6",
+      "query": "How should a suspected data breach be reported and escalated, and what acknowledgement targets apply to P1 and P2 incidents?",
+      "relevance": {
+        "doc_83bcef9967277674:chunk-5": 2,
+        "doc_83bcef9967277674:chunk-7": 2,
+        "doc_83bcef9967277674:chunk-8": 2,
+        "doc_e7db11402246f565:chunk-19": 1,
+        "doc_9d5ef29d8825f34a:chunk-22": 1,
+        "doc_83bcef9967277674:chunk-12": 1
+      },
+      "rationale": "doc_83bcef9967277674:chunk-5 (grade 2): P1: 15 minutes acknowledgement 24x7, status every 30 minutes; P2: 30 minutes acknowledgement, every 2 hours; doc_83bcef9967277674:chunk-7 (grade 2): 24x7 hotline, security-alert email, IT portal and in-person escalation channels; doc_83bcef9967277674:chunk-8 (grade 2): Tier 1-3 and Executive escalation to MD & COO for P1, Restricted data or >50 individuals, >INR 25,000 loss, >2 hours downtime; doc_e7db11402246f565:chunk-19 (grade 1): Report within 1 hour, contain, assess impact within 4 hours, escalate >50 individuals or Restricted data to MD & COO; doc_9d5ef29d8825f34a:chunk-22 (grade 1): Critical issues reported within 1 hour; IT acknowledges critical alerts within 30 minutes and normal within 4 business hours; doc_83bcef9967277674:chunk-12 (grade 1): Blameless Post-Incident Review within 7 business days for all P1 and P2 incidents."
+    },
+    {
+      "query_id": "p7",
+      "query": "What are the internal retention targets for customer support tickets, corporate gifting address lists, and employee files?",
+      "relevance": {
+        "doc_e7db11402246f565:chunk-15": 2,
+        "doc_e7db11402246f565:chunk-14": 1,
+        "doc_e7db11402246f565:chunk-4": 1,
+        "doc_815bee5d5fff1eb9:chunk-19": 1
+      },
+      "rationale": "doc_e7db11402246f565:chunk-15 (grade 2): Support tickets 3 years after closure, gifting address lists 90 days after delivery, employee files active + 5 years, invoices 8 years, dispatch labels same day; doc_e7db11402246f565:chunk-14 (grade 1): Information must not be kept indefinitely; statutory retention minimums require separate CA/legal verification; doc_e7db11402246f565:chunk-4 (grade 1): Internal vs statutory retention distinction and 3-year support ticket example; doc_815bee5d5fff1eb9:chunk-19 (grade 1): Active searchable audit logs retained 90 days, encrypted cold archive 1 year."
+    },
+    {
+      "query_id": "p8",
+      "query": "What are the RTO/RPO targets for cold storage and ERP, and what is the diesel generator load priority during a power failure?",
+      "relevance": {
+        "doc_0db1a8cdb3f9adb8:chunk-4": 2,
+        "doc_0db1a8cdb3f9adb8:chunk-8": 2,
+        "doc_0db1a8cdb3f9adb8:chunk-9": 1,
+        "doc_0db1a8cdb3f9adb8:chunk-6": 1,
+        "doc_0db1a8cdb3f9adb8:chunk-5": 1
+      },
+      "rationale": "doc_0db1a8cdb3f9adb8:chunk-4 (grade 2): Tier 1 cold storage RTO 2 hours and core production 8-24 hours / RPO 1 hour; doc_0db1a8cdb3f9adb8:chunk-8 (grade 2): DG engages within 60 seconds; load priority cold storage, active tempering tanks, emergency lighting/CCTV/server UPS; admin UPS 30 minutes; doc_0db1a8cdb3f9adb8:chunk-9 (grade 1): Extended outage >4 hours: check fuel every 2 hours, order before 30%, evaluate backup cold storage if above 18°C; doc_0db1a8cdb3f9adb8:chunk-6 (grade 1): Recovery order: life safety, product preservation, IT visibility, order fulfilment, supporting functions; doc_0db1a8cdb3f9adb8:chunk-5 (grade 1): ERP inventory & dispatch RTO 4 hours / RPO 15 minutes, plus Tier 2 and Tier 3 targets for finance, cold-chain distribution, procurement and sales."
+    },
+    {
+      "query_id": "o1",
+      "query": "When are three comparable quotes required for a purchase order, and who approves POs above INR 5,00,000?",
+      "relevance": {
+        "doc_6d67ad9ba1a00dc2:chunk-10": 2,
+        "doc_6d67ad9ba1a00dc2:chunk-11": 2,
+        "doc_6d67ad9ba1a00dc2:chunk-9": 1,
+        "doc_6d67ad9ba1a00dc2:chunk-13": 1,
+        "doc_37ad31b54a429783:chunk-9": 1
+      },
+      "rationale": "doc_6d67ad9ba1a00dc2:chunk-10 (grade 2): Routine orders above INR 25,000 need at least 3 comparable quotes; compare landed cost; verbal POs prohibited outside BCDR; doc_6d67ad9ba1a00dc2:chunk-11 (grade 2): Approval matrix: up to 25,000 Buyer; 25,001-1,00,000 Head of Procurement + Finance Executive; 1,00,001-5,00,000 + Finance Manager; above 5,00,000 + MD & COO; doc_6d67ad9ba1a00dc2:chunk-9 (grade 1): Employees must disclose vendor ties and splitting POs to evade approval limits is prohibited; doc_6d67ad9ba1a00dc2:chunk-13 (grade 1): Example PO-2027-0419 for INR 3,20,000 cleared Head of Procurement + Finance Manager; doc_37ad31b54a429783:chunk-9 (grade 1): Warehouse SOP states Finance approves POs above INR 50,000 (different threshold to the procurement matrix)."
+    },
+    {
+      "query_id": "o2",
+      "query": "What happens to incoming raw materials from GRN creation to QC release, and when is a Supplier Discrepancy Report logged?",
+      "relevance": {
+        "doc_1b248f710cc1e0b7:chunk-4": 2,
+        "doc_1b248f710cc1e0b7:chunk-7": 2,
+        "doc_1b248f710cc1e0b7:chunk-8": 2,
+        "doc_1b248f710cc1e0b7:chunk-10": 2,
+        "doc_1b248f710cc1e0b7:chunk-6": 1,
+        "doc_1b248f710cc1e0b7:chunk-9": 1
+      },
+      "rationale": "doc_1b248f710cc1e0b7:chunk-4 (grade 2): Every delivery enters with one-step-back traceability and defaults to QUARANTINED until verified; doc_1b248f710cc1e0b7:chunk-7 (grade 2): MFG/BBD verification, >70% remaining shelf-life rule for cocoa, temperature probe check and QC composite sampling; doc_1b248f710cc1e0b7:chunk-8 (grade 2): Disposition QUARANTINED in QUAR-HOLD-01, RELEASED after QC sign-off, REJECTED in cage; TRANSFER movement using FEFO/FIFO; doc_1b248f710cc1e0b7:chunk-10 (grade 2): SDR-YYYY-NNNN logged within 24 hours with discrepancy codes; invoice payment held for disputed quantity; doc_1b248f710cc1e0b7:chunk-6 (grade 1): PO/challan match, vehicle seal and packaging checks, never sign unconditional POD for damaged or short loads; doc_1b248f710cc1e0b7:chunk-9 (grade 1): Commodity-specific storage targets and hold/rejection triggers such as rancid odour or visible mould."
+    },
+    {
+      "query_id": "o3",
+      "query": "How are production runs sequenced for allergen control, and what does a reducing-allergen changeover require?",
+      "relevance": {
+        "doc_d7c4ff83fe86101e:chunk-8": 2,
+        "doc_d7c4ff83fe86101e:chunk-9": 2,
+        "doc_d7c4ff83fe86101e:chunk-10": 2,
+        "doc_d7c4ff83fe86101e:chunk-15": 2,
+        "doc_cd3ef49433fbe0c5:chunk-7": 1,
+        "doc_36e2a14baa256943:chunk-7": 1,
+        "doc_d7c4ff83fe86101e:chunk-14": 1
+      },
+      "rationale": "doc_d7c4ff83fe86101e:chunk-8 (grade 2): Runs sequenced lowest to highest allergen complexity; Tier 0 baseline through Tier 2 milk chocolate; doc_d7c4ff83fe86101e:chunk-9 (grade 2): Tier 3 tree-nut/inclusion and Tier 4 peanut runs at end of shift before deep sanitation; doc_d7c4ff83fe86101e:chunk-10 (grade 2): Reducing allergen (nut to nut-free, milk to dairy-free) mandates full allergen changeover: dry-first scrape/vacuum, approved wash, complete drying, QC inspection; doc_d7c4ff83fe86101e:chunk-15 (grade 2): Changeover verification checklist including prior SKU removal, dedicated tools, dry surfaces, rework bins, artwork match and QC sign-off; doc_cd3ef49433fbe0c5:chunk-7 (grade 1): Production planning sequences 70% Dark -> Milk -> Hazelnut Praline -> Peanut; doc_36e2a14baa256943:chunk-7 (grade 1): Allergen changeovers require QC swab/visual clearance before starting the next batch; doc_d7c4ff83fe86101e:chunk-14 (grade 1): Allergen errors or shipped lots escalate immediately to QC/QA Manager, Production Manager, Head of IT/ERP and MD & COO; forward/backward traceability."
+    },
+    {
+      "query_id": "o4",
+      "query": "What are the cold storage temperature and humidity limits, and how are temperature excursions handled?",
+      "relevance": {
+        "doc_37ad31b54a429783:chunk-7": 2,
+        "doc_37ad31b54a429783:chunk-8": 2,
+        "doc_37ad31b54a429783:chunk-10": 1,
+        "doc_1b248f710cc1e0b7:chunk-9": 1,
+        "doc_36e2a14baa256943:chunk-8": 1,
+        "doc_3c5174d4ae5de1e1:chunk-11": 1
+      },
+      "rationale": "doc_37ad31b54a429783:chunk-7 (grade 2): MFG-COLD-* 14-18°C below 60% RH; MFG-DRY-* 18-25°C away from sunlight and leaks; doc_37ad31b54a429783:chunk-8 (grade 2): Data loggers every 15 minutes, Shift Supervisor checks at Shifts A/B/C; excursion >30 minutes triggers Maintenance and QC evaluation, pallets moved to QUAR-HOLD-01; doc_37ad31b54a429783:chunk-10 (grade 1): Damaged or expired stock tagged QUARANTINED - DO NOT SELL and weekly expiry checks; doc_1b248f710cc1e0b7:chunk-9 (grade 1): Cocoa storage target MFG-COLD-* 14-18°C <60% RH and receiving rejection triggers; doc_36e2a14baa256943:chunk-8 (grade 1): Avoid high-volume hosing in MFG-COLD-* that spikes humidity above 60% RH; doc_3c5174d4ae5de1e1:chunk-11 (grade 1): Cold-room data loggers and RH sensors calibrated semi-annually with weekly spot checks."
+    },
+    {
+      "query_id": "o5",
+      "query": "What are the finished product inspection criteria and who signs off on releasing a finished batch?",
+      "relevance": {
+        "doc_3c5174d4ae5de1e1:chunk-7": 2,
+        "doc_3c5174d4ae5de1e1:chunk-8": 2,
+        "doc_3c5174d4ae5de1e1:chunk-9": 1,
+        "doc_b06e095d8f6ba8c4:chunk-7": 2,
+        "doc_b06e095d8f6ba8c4:chunk-10": 1,
+        "doc_3c5174d4ae5de1e1:chunk-14": 1
+      },
+      "rationale": "doc_3c5174d4ae5de1e1:chunk-7 (grade 2): Appearance, net weight sample mean within +/-2%, texture/sensory, packaging and labelling with fail/hold triggers; doc_3c5174d4ae5de1e1:chunk-8 (grade 2): Composite samples at start/mid/end and retained control samples; Release (RELEASED) requires completed BMR, passing checks, allergen/label clearance and QC/QA Manager or authorised delegate sign-off; doc_3c5174d4ae5de1e1:chunk-9 (grade 1): Hold (QUARANTINED) and Rejection (REJECTED) conditions; NCR logging for deviations; doc_b06e095d8f6ba8c4:chunk-7 (grade 2): Final Lot Audit and Release Decision: RELEASED signed in ERP/MES by QC/QA Manager or authorised delegate; doc_b06e095d8f6ba8c4:chunk-10 (grade 1): Packaging verification checklist including seal integrity, net weight and final QA release; doc_3c5174d4ae5de1e1:chunk-14 (grade 1): Defective batch examples with actions for fat bloom, unsealed crimps and rejected hazelnuts."
+    },
+    {
+      "query_id": "o6",
+      "query": "What must happen when a wrong SKU, allergen panel, or misprinted batch code is found on packaged stock?",
+      "relevance": {
+        "doc_b06e095d8f6ba8c4:chunk-8": 2,
+        "doc_b06e095d8f6ba8c4:chunk-9": 2,
+        "doc_b06e095d8f6ba8c4:chunk-4": 1,
+        "doc_b06e095d8f6ba8c4:chunk-5": 1,
+        "doc_d7c4ff83fe86101e:chunk-14": 1
+      },
+      "rationale": "doc_b06e095d8f6ba8c4:chunk-8 (grade 2): Immediate line stop, notify Shift Supervisor and QC/QA Manager, segregate and tag HOLD - INCORRECT LABEL in QUAR-HOLD-01, trace forward/back; doc_b06e095d8f6ba8c4:chunk-9 (grade 2): Re-labelling only with formal QC approval for safe unspoiled stock; destruction mandatory if integrity cannot be guaranteed; CAPA and template verification; doc_b06e095d8f6ba8c4:chunk-4 (grade 1): Line clearance removes prior SKU wrappers, sleeves and batch stamps with dual sign-off before starting; doc_b06e095d8f6ba8c4:chunk-5 (grade 1): Master Artwork Check verifies declared ingredients and allergens against the approved R&D/QC formulation sheet; doc_d7c4ff83fe86101e:chunk-14 (grade 1): Allergen errors or shipped lots escalate immediately to MD & COO with forward/backward traceability."
+    },
+    {
+      "query_id": "o7",
+      "query": "How are FEFO and FIFO applied to stock, and what are the cycle-count cadence and variance thresholds?",
+      "relevance": {
+        "doc_37ad31b54a429783:chunk-5": 2,
+        "doc_37ad31b54a429783:chunk-6": 2,
+        "doc_37ad31b54a429783:chunk-9": 2,
+        "doc_37ad31b54a429783:chunk-10": 1,
+        "doc_1b248f710cc1e0b7:chunk-8": 1,
+        "doc_37ad31b54a429783:chunk-7": 1
+      },
+      "rationale": "doc_37ad31b54a429783:chunk-5 (grade 2): FEFO mandatory for food/ingredients and finished confectionery; barcode scans block newer batch while older RELEASED lot exists; doc_37ad31b54a429783:chunk-6 (grade 2): FIFO for generic packaging and non-perishable supplies to prevent dust/wear and obsolescence; doc_37ad31b54a429783:chunk-9 (grade 2): ABC cadence A monthly, B quarterly, C semi-annual; variances within 0.5% verified by Supervisor and posted as ADJUSTMENT; doc_37ad31b54a429783:chunk-10 (grade 1): Variances above 0.5% or INR 10,000 need second recount and Warehouse Manager + Finance investigation; write-off approval tiers; doc_1b248f710cc1e0b7:chunk-8 (grade 1): Transfer from QUAR-HOLD-01 uses FEFO for food/ingredients and FIFO for packaging; doc_37ad31b54a429783:chunk-7 (grade 1): Stock movement examples for RECEIPT, TRANSFER, ISSUE and WRITE_OFF."
+    },
+    {
+      "query_id": "o8",
+      "query": "What are the internal recall tiers and what action is required for an R1 undeclared allergen safety event?",
+      "relevance": {
+        "doc_c1877f534195c133:chunk-9": 2,
+        "doc_c1877f534195c133:chunk-10": 2,
+        "doc_c1877f534195c133:chunk-12": 2,
+        "doc_c1877f534195c133:chunk-4": 1,
+        "doc_c1877f534195c133:chunk-7": 1,
+        "doc_c1877f534195c133:chunk-11": 1
+      },
+      "rationale": "doc_c1877f534195c133:chunk-9 (grade 2): R1 Critical safety (undeclared allergen, foreign object, pathogen) escalates immediately to QC/QA Manager, Production Manager and MD & COO; R2 within 2 hours; R3 within 1 business day; doc_c1877f534195c133:chunk-10 (grade 2): Immediate QUARANTINED hold and STOP DISPATCH notice, scope assessment across factory/transit/customers, MD & COO recall authority, destroy/denature mandatory for R1; doc_c1877f534195c133:chunk-12 (grade 2): Worked example of undeclared hazelnut in BCH-884120 with BMR backward trace and 1,200-bar forward distribution; doc_c1877f534195c133:chunk-4 (grade 1): Internal recall classification versus legal definitions and 1-hour MD & COO escalation for R1; doc_c1877f534195c133:chunk-7 (grade 1): Semi-annual mock recall targeting full forward/backward trace within 4 hours and >99% accuracy; doc_c1877f534195c133:chunk-11 (grade 1): Written recall notices, Recall Dossier and post-recall CAPA within 10-15 business days."
+    },
+    {
+      "query_id": "h1",
+      "query": "What is the late-arrival grace period and how much notice is required for an unplanned absence?",
+      "relevance": {
+        "doc_af46b87d653aa529:chunk-7": 2,
+        "doc_af46b87d653aa529:chunk-8": 2,
+        "doc_1d2135634f03e694:chunk-6": 1,
+        "doc_af46b87d653aa529:chunk-12": 1,
+        "doc_af46b87d653aa529:chunk-13": 1
+      },
+      "rationale": "doc_af46b87d653aa529:chunk-7 (grade 2): Grace period up to 10 minutes capped at 3 occurrences per month; doc_af46b87d653aa529:chunk-8 (grade 2): Notify Reporting Manager/Shift Supervisor before shift start (1 hour prior for Shift A/GEN, 2 hours for Shift B/C); 3 consecutive unnotified days escalated to HR; doc_1d2135634f03e694:chunk-6 (grade 1): Handbook summary of 10-minute grace, max 3/month, and missed punch regularisation within 5 calendar days; doc_af46b87d653aa529:chunk-12 (grade 1): Missed punch regularisation in HRMS within 5 calendar days with supervisor verification; doc_af46b87d653aa529:chunk-13 (grade 1): Repeated unapproved absences and buddy-punching escalate to HR Manager and MD & COO."
+    },
+    {
+      "query_id": "h2",
+      "query": "What are the annual privilege, casual and sick leave entitlements, and when is a Department Head sign-off needed for planned leave?",
+      "relevance": {
+        "doc_af46b87d653aa529:chunk-9": 2,
+        "doc_af46b87d653aa529:chunk-10": 1,
+        "doc_1d2135634f03e694:chunk-7": 1,
+        "doc_af46b87d653aa529:chunk-2": 1
+      },
+      "rationale": "doc_af46b87d653aa529:chunk-9 (grade 2): PL 15 days with up to 5 days carry-forward and 5/15 working days notice; CL 6 days; SL 8 days with certificate if >2 days; peak blackout >3 consecutive PL days needs Department Head sign-off; doc_af46b87d653aa529:chunk-10 (grade 1): Leave approval matrix and SLAs: Reporting Manager 1-2 days, Department Head for >5 days, MD & COO for Department Head leave; doc_1d2135634f03e694:chunk-7 (grade 1): Handbook summary of leave entitlements and annual holiday calendar published by 15 December; doc_af46b87d653aa529:chunk-2 (grade 1): All leave day counts are proposed internal assumptions requiring statutory verification."
+    },
+    {
+      "query_id": "h3",
+      "query": "Which mandatory trainings and 30/60/90-day probation reviews apply to a new factory worker?",
+      "relevance": {
+        "doc_e995e38c76fedf69:chunk-6": 2,
+        "doc_e995e38c76fedf69:chunk-7": 1,
+        "doc_e995e38c76fedf69:chunk-8": 2,
+        "doc_e995e38c76fedf69:chunk-9": 2,
+        "doc_e995e38c76fedf69:chunk-10": 2,
+        "doc_e995e38c76fedf69:chunk-4": 1
+      },
+      "rationale": "doc_e995e38c76fedf69:chunk-6 (grade 2): Factory safety training and food hygiene training before floor entry, including PPE, machine hazards, handwashing and allergen segregation; doc_e995e38c76fedf69:chunk-7 (grade 1): IT security training within 7 working days and role-specific training in weeks 1-4; doc_e995e38c76fedf69:chunk-8 (grade 2): 80%+ quiz target, supervisor-observed sign-off, and one re-test within 5 working days for those who fail; doc_e995e38c76fedf69:chunk-9 (grade 2): 30-day informal check-in, 60-day mid-probation review, 90-day confirmation review with Confirmation/Extension/Non-Confirmation; doc_e995e38c76fedf69:chunk-10 (grade 2): Factory worker checklist: health clearance, PPE fitting, hygiene induction, MES walkthrough, IT briefing, practical assessment; doc_e995e38c76fedf69:chunk-4 (grade 1): Pre-joining documentation, policy acknowledgements and health clearance for food-handling roles."
+    },
+    {
+      "query_id": "h4",
+      "query": "How are shift swaps approved and what are the overtime authorisation rules and weekly cap?",
+      "relevance": {
+        "doc_af46b87d653aa529:chunk-10": 1,
+        "doc_af46b87d653aa529:chunk-11": 2,
+        "doc_1d2135634f03e694:chunk-7": 1,
+        "doc_af46b87d653aa529:chunk-13": 1
+      },
+      "rationale": "doc_af46b87d653aa529:chunk-10 (grade 1): Shift swap request submitted in HRMS at least 24 hours before the affected shift with coverage notes; doc_af46b87d653aa529:chunk-11 (grade 2): Both employees confirm, Shift Supervisor checks fatigue/rest limits, swaps cannot bypass QC/supervisor coverage; OT pre-approved in HRMS or OT Slip, verified punches, target cap 12 hours/week; doc_1d2135634f03e694:chunk-7 (grade 1): Handbook summary: peer match plus supervisor approval with 24 hours notice and prior overtime authorisation; doc_af46b87d653aa529:chunk-13 (grade 1): Example of an approved shift swap verifying 24-hour rest and chronic OT breaches escalating to HR Manager."
+    },
+    {
+      "query_id": "h5",
+      "query": "What are the hotel, daily meal and local conveyance ceilings by staff grade for outstation travel?",
+      "relevance": {
+        "doc_a77783a52e45236c:chunk-5": 2,
+        "doc_a77783a52e45236c:chunk-6": 2,
+        "doc_a77783a52e45236c:chunk-7": 1,
+        "doc_a77783a52e45236c:chunk-3": 1,
+        "doc_a77783a52e45236c:chunk-13": 1
+      },
+      "rationale": "doc_a77783a52e45236c:chunk-5 (grade 2): Hotel INR 3,500 / 5,500 / 7,500 per night by grade with +25% metro buffer, plus rail and domestic air class rules; doc_a77783a52e45236c:chunk-6 (grade 2): Meals INR 900 / 1,300 / 1,800 per day; local conveyance INR 1,200 / 1,800 / 2,500; mileage INR 8 or 12 per km; client meetings INR 600 / 1,200 / 2,000 per head; doc_a77783a52e45236c:chunk-7 (grade 1): Communication, tolls and parking reimbursed at actuals for business use; doc_a77783a52e45236c:chunk-3 (grade 1): Travel advance up to 80% of estimated eligible expenses for approved trips exceeding INR 5,000; pre-travel authorisation; doc_a77783a52e45236c:chunk-13 (grade 1): Accepted Pune distributor visit example within standard executive caps."
+    },
+    {
+      "query_id": "h6",
+      "query": "When are itemised receipts required and what approvals apply to expense claims above INR 50,000?",
+      "relevance": {
+        "doc_a77783a52e45236c:chunk-8": 2,
+        "doc_a77783a52e45236c:chunk-9": 1,
+        "doc_a77783a52e45236c:chunk-10": 2,
+        "doc_a77783a52e45236c:chunk-11": 1
+      },
+      "rationale": "doc_a77783a52e45236c:chunk-8 (grade 2): Every claim item above INR 250 requires an itemised invoice/receipt showing merchant name, date, amount and payment method; doc_a77783a52e45236c:chunk-9 (grade 1): Finance may cap unreceipted cash items at INR 1,000/month; submit claims within 15 calendar days, >60 days late needs Finance Manager sign-off; redact personal data on scans; doc_a77783a52e45236c:chunk-10 (grade 2): Approval matrix: up to 10,000 Reporting Manager + Finance Executive, 10,001-50,000 + Finance Manager, above 50,000 + Dept. Head and MD & COO; doc_a77783a52e45236c:chunk-11 (grade 1): Approved claims disbursed 7-10 business days after verification; fraudulent or duplicate claims frozen and referred to Head of Finance, HR Manager and MD & COO."
+    },
+    {
+      "query_id": "h7",
+      "query": "How does an employee raise a formal workplace grievance and what are HR's acknowledgement and resolution targets?",
+      "relevance": {
+        "doc_1d2135634f03e694:chunk-11": 2,
+        "doc_1d2135634f03e694:chunk-12": 1,
+        "doc_1d2135634f03e694:chunk-5": 1,
+        "doc_1d2135634f03e694:chunk-14": 1
+      },
+      "rationale": "doc_1d2135634f03e694:chunk-11 (grade 2): Informal discussion with Reporting Manager/Shift Supervisor or formal written grievance to HR; HR acknowledges within 2 business days and targets written resolution in 10-15 business days; doc_1d2135634f03e694:chunk-12 (grade 1): Proportionate disciplinary measures and requirement to document facts and give the employee a chance to respond before severe action; doc_1d2135634f03e694:chunk-5 (grade 1): Zero tolerance for harassment, bullying and discrimination; conflicts of interest and gifts disclosure; doc_1d2135634f03e694:chunk-14 (grade 1): Worked grievance example about Shift A/B late handovers audited by HR and Production Manager."
+    },
+    {
+      "query_id": "h8",
+      "query": "What handover, asset return and access revocation steps are required when an employee resigns?",
+      "relevance": {
+        "doc_1d2135634f03e694:chunk-13": 2,
+        "doc_1d2135634f03e694:chunk-14": 1,
+        "doc_815bee5d5fff1eb9:chunk-16": 1,
+        "doc_815bee5d5fff1eb9:chunk-17": 1,
+        "doc_1d2135634f03e694:chunk-10": 1
+      },
+      "rationale": "doc_1d2135634f03e694:chunk-13 (grade 2): Formal resignation in HRMS/email, complete pending batch notes/client handovers, return laptops/scanners/badges/PPE/keys by last working day, IT revokes SSO/email/VPN/ERP immediately, final settlement after clearance; doc_1d2135634f03e694:chunk-14 (grade 1): Separation example: Sales Executive exit disables CRM/email, logs handover checklist and reassigns accounts; doc_815bee5d5fff1eb9:chunk-16 (grade 1): IT disables resignation SSO, email, VPN and business software accounts by 18:00 IST on last working day; doc_815bee5d5fff1eb9:chunk-17 (grade 1): Involuntary termination revoked within 15 minutes; email becomes inactive shared mailbox for 90 days then archived; doc_1d2135634f03e694:chunk-10 (grade 1): Post-employment confidentiality duty continues after leaving MCF."
+    },
+    {
+      "query_id": "b1",
+      "query": "What discount bands and approval authorities apply to wholesale distributor and corporate gifting orders?",
+      "relevance": {
+        "doc_24330dbbec3569f2:chunk-6": 2,
+        "doc_24330dbbec3569f2:chunk-8": 1,
+        "doc_24330dbbec3569f2:chunk-5": 1,
+        "doc_24330dbbec3569f2:chunk-13": 1
+      },
+      "rationale": "doc_24330dbbec3569f2:chunk-6 (grade 2): Wholesale 12-22% (Sales Manager >22-25%, MD & COO >25%); corporate gifting 5-18% (Sales Manager >18-22%, Finance + MD & COO >22%); retail 0-10%; doc_24330dbbec3569f2:chunk-8 (grade 1): Manual approval routes discounts outside standard band to Sales Manager and MD & COO where thresholds are exceeded; doc_24330dbbec3569f2:chunk-5 (grade 1): Sales Manager approves commercial tier, Finance assigns credit status and IT assigns portal access during distributor onboarding; doc_24330dbbec3569f2:chunk-13 (grade 1): Scenario B corporate gifting order of INR 3,75,000 with credit hold and 50% advance."
+    },
+    {
+      "query_id": "b2",
+      "query": "How does the ERP evaluate credit limits for sales orders and what happens when CREDIT_HOLD is flagged?",
+      "relevance": {
+        "doc_24330dbbec3569f2:chunk-7": 2,
+        "doc_24330dbbec3569f2:chunk-8": 1,
+        "doc_24330dbbec3569f2:chunk-13": 2,
+        "doc_24330dbbec3569f2:chunk-5": 1
+      },
+      "rationale": "doc_24330dbbec3569f2:chunk-7 (grade 2): current_receivables + order_total <= credit_limit_inr, no overdue invoices, CREDIT_HOLD flag with Finance one-time exception or partial advance; doc_24330dbbec3569f2:chunk-8 (grade 1): Credit override or custom payment terms require Finance Manager approval; doc_24330dbbec3569f2:chunk-13 (grade 2): Scenario A passes 1,20,000 + 2,40,000 <= 5,00,000; Scenario B requires 50% advance INR 1,87,500 before picking; doc_24330dbbec3569f2:chunk-5 (grade 1): Finance assigns PREPAID_ONLY or provisional credit limit during distributor onboarding."
+    },
+    {
+      "query_id": "b3",
+      "query": "What are the order cancellation rules by state and how are refunds and returns settled?",
+      "relevance": {
+        "doc_24330dbbec3569f2:chunk-11": 2,
+        "doc_24330dbbec3569f2:chunk-12": 1,
+        "doc_24330dbbec3569f2:chunk-10": 1,
+        "doc_393adbb148102bc3:chunk-11": 1
+      },
+      "rationale": "doc_24330dbbec3569f2:chunk-11 (grade 2): Cancellation rules for Draft/Pending, Approved/Reserved, Packed/Manifested and In Transit/Delivered with refund and cost-recovery settlement; doc_24330dbbec3569f2:chunk-12 (grade 1): Refused/damaged goods tagged RETURNED - DO NOT SELL, no restocking, Credit Note or refund per approval matrix; doc_24330dbbec3569f2:chunk-10 (grade 1): Final tax invoice generated on Dispatch/POD for shipped quantities only, never unshipped backorders; doc_393adbb148102bc3:chunk-11 (grade 1): Refund and Credit Note approval limits and prohibition of cash refunds."
+    },
+    {
+      "query_id": "b4",
+      "query": "How are complaint severity tiers S1 to S4 defined and what are their first response and resolution targets?",
+      "relevance": {
+        "doc_393adbb148102bc3:chunk-6": 2,
+        "doc_393adbb148102bc3:chunk-7": 2,
+        "doc_393adbb148102bc3:chunk-5": 1,
+        "doc_393adbb148102bc3:chunk-3": 1,
+        "doc_393adbb148102bc3:chunk-14": 1
+      },
+      "rationale": "doc_393adbb148102bc3:chunk-6 (grade 2): S1 Critical 1 hour 24x7 first response, containment in 24 hours, QA report in 5 business days, escalation to QC/QA Manager, Production Manager and MD & COO; S2 4 business hours / 3 business days; doc_393adbb148102bc3:chunk-7 (grade 2): S3 8 business hours / 3-5 business days, S4 1 business day / 5 business days; no restocking of returned food; doc_393adbb148102bc3:chunk-5 (grade 1): Every complaint assigned a Category and Severity Tier S1-S4 upon logging; doc_393adbb148102bc3:chunk-3 (grade 1): All complaints logged in CRM within 4 business hours with CMP-YYYY-NNNN ticket ID; doc_393adbb148102bc3:chunk-14 (grade 1): S1 foreign-object example escalates within 15 minutes with phone callback within 1 hour."
+    },
+    {
+      "query_id": "b5",
+      "query": "When is photo-first verification used for a retail complaint and when is prepaid reverse pickup mandatory?",
+      "relevance": {
+        "doc_393adbb148102bc3:chunk-7": 2,
+        "doc_393adbb148102bc3:chunk-8": 2,
+        "doc_393adbb148102bc3:chunk-9": 2,
+        "doc_393adbb148102bc3:chunk-15": 1,
+        "doc_393adbb148102bc3:chunk-14": 1
+      },
+      "rationale": "doc_393adbb148102bc3:chunk-7 (grade 2): Returned confectionery never restocked; routed to Quarantine/Returns Bay tagged RETURNED - DO NOT SELL; doc_393adbb148102bc3:chunk-8 (grade 2): S2/S3 retail complaints under INR 1,500 use photo-first verification; S1 or high-value S2 batch defects require prepaid reverse pickup to QC/QA Lab; doc_393adbb148102bc3:chunk-9 (grade 2): Lot hold trigger: 2 or more complaints citing same Batch ID within 7 days or 1 confirmed S1 complaint; doc_393adbb148102bc3:chunk-15 (grade 1): Scenario 3 S3 complaint resolved by reshipment of 2 correct Hazelnut bars without requiring return of wrong bars; doc_393adbb148102bc3:chunk-14 (grade 1): S1 scenario books prepaid reverse pickup and quarantines BCH-884095."
+    },
+    {
+      "query_id": "b6",
+      "query": "Who approves customer refunds, replacements, and credit notes at different INR values?",
+      "relevance": {
+        "doc_393adbb148102bc3:chunk-11": 2,
+        "doc_393adbb148102bc3:chunk-15": 1,
+        "doc_393adbb148102bc3:chunk-16": 1,
+        "doc_393adbb148102bc3:chunk-12": 1
+      },
+      "rationale": "doc_393adbb148102bc3:chunk-11 (grade 2): Up to 1,000 CS Agent; 1,001-5,000 Team Lead; 5,001-25,000 Sales Manager + Warehouse Manager; above 25,000 Head of CS/Sales + Finance Manager + MD & COO; no cash refunds; doc_393adbb148102bc3:chunk-15 (grade 1): Scenario 3 reshipment of 2 correct bars approved by CS Agent under INR 1,000 threshold; doc_393adbb148102bc3:chunk-16 (grade 1): Goodwill 50% Credit Note (INR 10,800) agreed by Sales Manager and Finance; Scenario 5 INR 450 partial refund or gift box replacement approved by Customer Support Team Lead; doc_393adbb148102bc3:chunk-12 (grade 1): Closure confirmation requires tracking ID or UTR/reference number."
+    },
+    {
+      "query_id": "b7",
+      "query": "What batch information must be logged for a complaint and what triggers a batch quarantine hold?",
+      "relevance": {
+        "doc_393adbb148102bc3:chunk-9": 2,
+        "doc_393adbb148102bc3:chunk-10": 1,
+        "doc_393adbb148102bc3:chunk-3": 1,
+        "doc_393adbb148102bc3:chunk-18": 1
+      },
+      "rationale": "doc_393adbb148102bc3:chunk-9 (grade 2): Batch ID, SKU, MFG/BBD, invoice date, quantity affected, storage conditions logged in CRM; 2+ complaints on same Batch ID in 7 days or 1 confirmed S1 triggers QUARANTINED hold; doc_393adbb148102bc3:chunk-10 (grade 1): Logistics check for S2/S3, QA escalation for all S1 & S2, retained control sample inspection and ROOT_CAUSE categories; doc_393adbb148102bc3:chunk-3 (grade 1): Complaints logged within 4 business hours with unique CMP-YYYY-NNNN ID; doc_393adbb148102bc3:chunk-18 (grade 1): CAPA required for confirmed S1 or recurring S2/S3; monthly trend report by 5th working day."
+    },
+    {
+      "query_id": "b8",
+      "query": "What are the dispatch cutoff times, proof-of-delivery methods, and temperature exception routing for sales orders?",
+      "relevance": {
+        "doc_24330dbbec3569f2:chunk-10": 2,
+        "doc_24330dbbec3569f2:chunk-9": 1,
+        "doc_24330dbbec3569f2:chunk-14": 1,
+        "doc_393adbb148102bc3:chunk-13": 1
+      },
+      "rationale": "doc_24330dbbec3569f2:chunk-10 (grade 2): 14:00 IST same-day courier cutoff, 07:00 IST regional cold-chain wave, Manifest/Gate Pass, POD via webhook/Delivery Challan/acknowledgement, thermal or delay flags routed to Customer Support and QC; doc_24330dbbec3569f2:chunk-9 (grade 1): Pickers scan Batch ID barcodes, quarantined/expired lots hard-blocked, tamper-evident seals and thermal insulation; doc_24330dbbec3569f2:chunk-14 (grade 1): Department handoff summary listing mandatory artifacts and gates including Gate Pass/POD; doc_393adbb148102bc3:chunk-13 (grade 1): Scenario 1 melted hampers linked to non-insulated van at 35°C and TRANSIT_HEAT root cause."
+    },
+    {
+      "query_id": "t1",
+      "query": "Which fictional systems are proposed in the architecture guide and what are their main responsibilities?",
+      "relevance": {
+        "doc_f8f282f76679b0c7:chunk-5": 2,
+        "doc_f8f282f76679b0c7:chunk-6": 2,
+        "doc_f8f282f76679b0c7:chunk-4": 1,
+        "doc_f8f282f76679b0c7:chunk-3": 1,
+        "doc_f8f282f76679b0c7:chunk-9": 1
+      },
+      "rationale": "doc_f8f282f76679b0c7:chunk-5 (grade 2): MCF-WMS/Inventory API, MCF-Procure and MCF-MES/Plan responsibilities and primary users; doc_f8f282f76679b0c7:chunk-6 (grade 2): MCF-QMS, MCF-HRMS, MCF-FinCore and MCF-CRM/Commerce responsibilities and primary users; doc_f8f282f76679b0c7:chunk-4 (grade 1): Hub-and-spoke / API-first boundary, Zero-Trust identity and deterministic safety gates; doc_f8f282f76679b0c7:chunk-3 (grade 1): Proposed architecture notice: all systems are fictional design assumptions, not deployed; doc_f8f282f76679b0c7:chunk-9 (grade 1): Integration data contracts linking the CRM, FinCore, WMS, MES, QMS, Procure and HRMS."
+    },
+    {
+      "query_id": "t2",
+      "query": "Which RBAC scopes does the Inventory API define, and which scope is required for QC batch release?",
+      "relevance": {
+        "doc_93e3476c2b5b876a:chunk-5": 2,
+        "doc_93e3476c2b5b876a:chunk-8": 2,
+        "doc_93e3476c2b5b876a:chunk-4": 1,
+        "doc_f8f282f76679b0c7:chunk-10": 1,
+        "doc_93e3476c2b5b876a:chunk-18": 1
+      },
+      "rationale": "doc_93e3476c2b5b876a:chunk-5 (grade 2): inventory:read, inventory:write, inventory:adjust, inventory:qc_release, supplier:write, admin:system and Idempotency-Key header; doc_93e3476c2b5b876a:chunk-8 (grade 2): PATCH /batches/{batch_id}/qc-status requires inventory:qc_release; POST /stock-movements requires inventory:write or inventory:adjust; doc_93e3476c2b5b876a:chunk-4 (grade 1): Bearer JWT/OAuth2 tokens and scoped client-credentials service principals; doc_f8f282f76679b0c7:chunk-10 (grade 1): Least Privilege & SoD: warehouse scanner tokens cannot execute qc_status = RELEASED or approve vendor bank-account changes; doc_93e3476c2b5b876a:chunk-18 (grade 1): Segregation of Duties: inventory:qc_release and inventory:adjust are never bundled into standard scanner tokens."
+    },
+    {
+      "query_id": "t3",
+      "query": "What transport, versioning and idempotency requirements apply to the proposed Inventory API?",
+      "relevance": {
+        "doc_93e3476c2b5b876a:chunk-3": 2,
+        "doc_93e3476c2b5b876a:chunk-5": 2,
+        "doc_93e3476c2b5b876a:chunk-19": 1,
+        "doc_93e3476c2b5b876a:chunk-16": 1,
+        "doc_93e3476c2b5b876a:chunk-2": 1
+      },
+      "rationale": "doc_93e3476c2b5b876a:chunk-3 (grade 2): HTTPS only TLS 1.2+, URI versioning /v1/, 90-day deprecation window, application/json, ISO-8601 UTC timestamps; doc_93e3476c2b5b876a:chunk-5 (grade 2): Idempotency-Key UUIDv4 required on all state-mutating POST endpoints to prevent duplicate GRNs or double deductions; doc_93e3476c2b5b876a:chunk-19 (grade 1): Store idempotency records with payload hashes for at least 24 hours and apply per-client rate limits; doc_93e3476c2b5b876a:chunk-16 (grade 1): 409 IDEMPOTENCY_CONFLICT and 429 RATE_LIMIT_EXCEEDED with Retry-After; doc_93e3476c2b5b876a:chunk-2 (grade 1): Proposed API notice and planned production/staging base URLs."
+    },
+    {
+      "query_id": "t4",
+      "query": "What validation rules apply when creating a product and a batch through the Inventory API?",
+      "relevance": {
+        "doc_93e3476c2b5b876a:chunk-9": 2,
+        "doc_93e3476c2b5b876a:chunk-11": 2,
+        "doc_93e3476c2b5b876a:chunk-12": 1,
+        "doc_93e3476c2b5b876a:chunk-10": 1,
+        "doc_93e3476c2b5b876a:chunk-16": 1
+      },
+      "rationale": "doc_93e3476c2b5b876a:chunk-9 (grade 2): Product ID ^PRD-[0-9]{5}$, unique SKU 3-32 chars, category and storage_zone enums, shelf_life_days 1-1095, reorder_point >= 0; doc_93e3476c2b5b876a:chunk-11 (grade 2): Batch ID ^BCH-[0-9]{6}$, expires_at > manufactured_at, qc_status defaults QUARANTINED, available_quantity >= 0; doc_93e3476c2b5b876a:chunk-12 (grade 1): ISSUE of FINISHED_GOOD requires qc_status == RELEASED and expires_at > now; reason_code required for ADJUSTMENT/WRITE_OFF; doc_93e3476c2b5b876a:chunk-10 (grade 1): Supplier 15-char GSTIN, lead_time_days 0-365, bank_verification_status read-only; doc_93e3476c2b5b876a:chunk-16 (grade 1): 400 VALIDATION_ERROR for missing fields, malformed batch_id or expires_at <= manufactured_at."
+    },
+    {
+      "query_id": "t5",
+      "query": "What pagination, filtering and sorting conventions are specified for collection endpoints?",
+      "relevance": {
+        "doc_93e3476c2b5b876a:chunk-6": 2,
+        "doc_93e3476c2b5b876a:chunk-15": 1,
+        "doc_93e3476c2b5b876a:chunk-7": 1,
+        "doc_93e3476c2b5b876a:chunk-17": 1
+      },
+      "rationale": "doc_93e3476c2b5b876a:chunk-6 (grade 2): Cursor-based pagination with limit default 50 (1-200), opaque cursor from next_cursor, exact/range filters and sort with - prefix; doc_93e3476c2b5b876a:chunk-15 (grade 1): GET /stock response includes pagination.limit, has_more and next_cursor; doc_93e3476c2b5b876a:chunk-7 (grade 1): Collection GET endpoints /products, /suppliers, /stock with inventory:read scope; doc_93e3476c2b5b876a:chunk-17 (grade 1): FEFO Production Issue example: GET /batches?product_id=PRD-10042&qc_status=RELEASED&sort=expires_at."
+    },
+    {
+      "query_id": "t6",
+      "query": "What fallback procedures are defined for an ERP/WMS API outage or IdP/SSO unavailability?",
+      "relevance": {
+        "doc_f8f282f76679b0c7:chunk-13": 2,
+        "doc_f8f282f76679b0c7:chunk-14": 1,
+        "doc_f8f282f76679b0c7:chunk-11": 1,
+        "doc_0db1a8cdb3f9adb8:chunk-10": 1,
+        "doc_815bee5d5fff1eb9:chunk-18": 1
+      },
+      "rationale": "doc_f8f282f76679b0c7:chunk-13 (grade 2): ERP/WMS outage uses pre-printed FEFO/BMR sheets, freeze non-urgent transfers and replay via Idempotency-Key; IdP/SSO uses audited emergency break-glass with MD/IT sign-off; cold-room logger drop uses manual calibrated readings and quarantine if excursion; doc_f8f282f76679b0c7:chunk-14 (grade 1): Corrupted batch sync triggers QUARANTINED stop-dispatch and QA/IT joint sign-off; ransomware isolates VLANs and activates incident/BCDR plans; doc_f8f282f76679b0c7:chunk-11 (grade 1): Offline scanner/kiosk encrypted local queue flushed on reconnection with manual paper GRN/BMR reconciliation; doc_0db1a8cdb3f9adb8:chunk-10 (grade 1): Manual Batch Log Forms, Offline Dispatch Sheets and provisional delivery challans reconciled within 4 hours; doc_815bee5d5fff1eb9:chunk-18 (grade 1): Break-glass account stored in MD office safe, triggers automatic alert to MD & COO and 24-hour written justification."
+    },
+    {
+      "query_id": "t7",
+      "query": "How are backups, structured audit trails and monitoring alerts designed in the architecture guide?",
+      "relevance": {
+        "doc_f8f282f76679b0c7:chunk-11": 2,
+        "doc_f8f282f76679b0c7:chunk-12": 1,
+        "doc_0db1a8cdb3f9adb8:chunk-16": 1,
+        "doc_93e3476c2b5b876a:chunk-19": 1
+      },
+      "rationale": "doc_f8f282f76679b0c7:chunk-11 (grade 2): Daily full backups plus continuous transaction-log snapshots, immutable cross-zone object storage, encrypted offline scanner queues, structured audit trails with request_id/actor_id/scope/resource_id/Idempotency-Key; doc_f8f282f76679b0c7:chunk-12 (grade 1): Alerting on auth failures, QC_HOLD_VIOLATION spikes, cold-room logger gaps, queue backlogs and backup failures to security-alert and IT on-call; doc_0db1a8cdb3f9adb8:chunk-16 (grade 1): 3-2-1 backup rule with restoration priority and quarterly restore test; doc_93e3476c2b5b876a:chunk-19 (grade 1): Structured security events to centralised log pipeline with 90-day active / 1-year archive retention."
+    },
+    {
+      "query_id": "t8",
+      "query": "What HTTP status codes and error response format should Inventory API clients handle?",
+      "relevance": {
+        "doc_93e3476c2b5b876a:chunk-16": 2,
+        "doc_93e3476c2b5b876a:chunk-17": 2,
+        "doc_93e3476c2b5b876a:chunk-4": 1,
+        "doc_f8f282f76679b0c7:chunk-12": 1,
+        "doc_93e3476c2b5b876a:chunk-19": 1
+      },
+      "rationale": "doc_93e3476c2b5b876a:chunk-16 (grade 2): 400 VALIDATION_ERROR, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 NOT_FOUND, 409 INSUFFICIENT_STOCK/QC_HOLD_VIOLATION/IDEMPOTENCY_CONFLICT, 422 SUPPLIER_INACTIVE, 429 RATE_LIMIT_EXCEEDED; doc_93e3476c2b5b876a:chunk-17 (grade 2): 500 INTERNAL_ERROR and example 409 conflict envelope with error.code, error.message, details and meta.request_id; doc_93e3476c2b5b876a:chunk-4 (grade 1): Clients send X-Request-Id UUIDv4 and server echoes it for correlation tracing; doc_f8f282f76679b0c7:chunk-12 (grade 1): Monitoring alerts on QC_HOLD_VIOLATION spikes and auth failures; doc_93e3476c2b5b876a:chunk-19 (grade 1): Per-client rate limits and strict rejection of expired tokens."
+    }
+  ]
+}

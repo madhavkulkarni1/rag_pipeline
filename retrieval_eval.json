@@ -1,0 +1,77 @@
+{
+  "dataset_name": "IT Security Policy semantic retrieval evaluation",
+  "source_file": "it security policy.pdf",
+  "relevance_convention": {
+    "scale": {
+      "2": "Directly answers the query: the chunk states the specific role, rule, requirement, or procedure asked about.",
+      "1": "Supporting context: the chunk adds related detail, a neighboring rule, or a cross-reference that helps answer the query but is not the primary answer on its own.",
+      "0": "Not relevant to the query; omitted chunk IDs are treated as 0."
+    },
+    "judgement_method": "Manual judgement from actual chunk text in embedded_chunks.jsonl, independent of Gemini cosine similarity scores. Similarity scores are only used to rank retrieved chunks, never as ground-truth relevance labels.",
+    "binary_relevance_threshold": 1,
+    "graded_metric": "nDCG@5 uses grades {0, 1, 2} with gain (2^grade - 1) and log2(rank + 1) discount.",
+    "rank_cutoff": 5
+  },
+  "queries": [
+    {
+      "query_id": "q1",
+      "query": "who is responsible for it security",
+      "relevance": {
+        "page-2-chunk-2": 2,
+        "page-3-chunk-1": 2,
+        "page-1-chunk-1": 1,
+        "page-9-chunk-2": 1,
+        "page-10-chunk-1": 1
+      },
+      "rationale": "Page 2 chunk 2 and page 3 chunk 1 contain section 3 'Roles and responsibilities' (leadership, security owner, engineering leads, People/HR, managers, everyone). Page 1 chunk 1 names the policy owner in document control; page 9 chunk 2 says the security owner approves exceptions and leadership approves high-risk ones; page 10 chunk 1 describes leadership's management review and approval."
+    },
+    {
+      "query_id": "q2",
+      "query": "How frequently should the information security policy be reviewed?",
+      "relevance": {
+        "page-9-chunk-2": 2,
+        "page-10-chunk-1": 1,
+        "page-1-chunk-1": 1
+      },
+      "rationale": "Page 9 chunk 2 states in section 17: 'The security owner reviews this policy at least every 12 months, and after significant changes to the business, systems, risks or law.' Page 10 chunk 1 adds that leadership holds a management review at least every 12 months covering whether the policy still matches how we work; page 1 chunk 1 lists 'Next review [Date, no more than 12 months after approval]' in document control."
+    },
+    {
+      "query_id": "q3",
+      "query": "What are the requirements for controlling user access?",
+      "relevance": {
+        "page-4-chunk-1": 2,
+        "page-4-chunk-2": 2,
+        "page-3-chunk-1": 1,
+        "page-3-chunk-2": 1,
+        "page-4-chunk-3": 1,
+        "page-9-chunk-2": 1
+      },
+      "rationale": "Page 4 chunks 1 and 2 contain section 5 'Access control': least privilege with manager approval, individual accounts, SSO, no standing production admin access, time-limited logged access, private source repositories, periodic access reviews, and named owners/minimum permissions for service accounts and API keys. Page 3 chunk 1 covers access approval/reviews and segregation of duties; page 3 chunk 2 forbids sharing accounts, passwords, or MFA devices; page 4 chunk 3 states MFA/password requirements; page 9 chunk 2 requires removing leavers' access and confidentiality duties after leaving."
+    },
+    {
+      "query_id": "q4",
+      "query": "What does the policy say about reporting security incidents?",
+      "relevance": {
+        "page-8-chunk-1": 2,
+        "page-8-chunk-2": 2,
+        "page-3-chunk-1": 1,
+        "page-5-chunk-2": 1
+      },
+      "rationale": "Page 8 chunk 1 begins section 13 'Incident response': everyone must report suspected security incidents, including lost devices and phishing emails, to [contact, channel or email] straight away. Page 8 chunk 2 gives the incident response plan, reporting deadlines (CERT-In 6 hours, Data Protection Board/affected people under DPDP Rules, GDPR 72 hours, customer contract deadlines), who decides notification, and post-incident review. Page 3 chunk 1 assigns 'everyone' the duty to report incidents straight away; page 5 chunk 2 requires reporting lost or stolen devices within [1 hour]."
+    },
+    {
+      "query_id": "q5",
+      "query": "What responsibilities do employees have for protecting company information?",
+      "relevance": {
+        "page-3-chunk-1": 2,
+        "page-3-chunk-2": 2,
+        "page-4-chunk-1": 2,
+        "page-2-chunk-2": 1,
+        "page-5-chunk-2": 1,
+        "page-9-chunk-1": 1,
+        "page-9-chunk-2": 1
+      },
+      "rationale": "Page 3 chunk 1 ('Everyone': follows policy, completes training, protects accounts and devices, reports incidents straight away), page 3 chunk 2 (acceptable use: no sharing accounts/passwords/MFA, no unapproved software or AI tools connected to company data), and page 4 chunk 1 (no pasting customer data/credentials/source code into unapproved AI tools, no bypassing security controls, lock screen, return devices and information on leaving) directly state employee duties. Page 2 chunk 2 defines who the policy applies to; page 5 chunk 2 covers lost/stolen device reporting and remote-work handling; page 9 chunk 1 covers training, acknowledgement, and confidentiality/IP agreements; page 9 chunk 2 notes continuing confidentiality duties and disciplinary action for policy violations."
+    }
+  ]
+}

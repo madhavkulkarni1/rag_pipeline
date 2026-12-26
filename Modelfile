@@ -1,0 +1,4 @@
+FROM qwen3.5:4b
+PARAMETER num_ctx 4096
+PARAMETER num_predict 128
+PARAMETER temperature 0.2

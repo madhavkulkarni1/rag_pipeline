@@ -1,0 +1,38 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+virtualenv/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Raw documents and PDFs
+/data/raw/
+*.pdf
+*.docx
+
+# Generated corpora, embeddings, and caches
+# Note: retrieval_eval.json and retrieval_eval_multidoc.json are tracked source datasets.
+/data/processed/
+*.jsonl
+*.cache
