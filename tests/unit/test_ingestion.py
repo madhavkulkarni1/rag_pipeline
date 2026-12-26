@@ -10,7 +10,7 @@ def test_manifest_records_configured_raw_root_and_outputs_are_deterministic(tmp_
     raw_root.mkdir()
     (raw_root / "nested").mkdir()
     (raw_root / "nested" / "sample.md").write_text(
-        "First paragraph.\\n\\nSecond paragraph.", encoding="utf-8"
+        "First paragraph.\n\nSecond paragraph.", encoding="utf-8"
     )
 
     first = ingest(raw_root, output_dir)
