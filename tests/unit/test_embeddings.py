@@ -27,7 +27,7 @@ def test_validate_input_chunk_rejects_missing_fields():
 def test_load_input_chunks_rejects_duplicate_ids(tmp_path: Path):
     path = tmp_path / "chunks.jsonl"
     row = json.dumps(sample_chunk())
-    path.write_text(row + "\\n" + row + "\\n", encoding="utf-8")
+    path.write_text(row + "\n" + row + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Duplicate chunk_id"):
         gemini.load_input_chunks(path)
 
@@ -39,7 +39,7 @@ def test_load_cache_ignores_wrong_model_and_bad_vectors(tmp_path: Path):
         {"key": "b" * 64, "model": "other", "dimensions": 768, "task_type": gemini.TASK_TYPE, "values": [0.1] * 768},
         {"key": "c" * 64, "model": gemini.MODEL, "dimensions": 768, "task_type": gemini.TASK_TYPE, "values": [0.1]},
     ]
-    path.write_text("\\n".join(json.dumps(x) for x in entries), encoding="utf-8")
+    path.write_text("\n".join(json.dumps(x) for x in entries), encoding="utf-8")
     cache = gemini.load_cache(path)
     assert list(cache) == ["a" * 64]
 
