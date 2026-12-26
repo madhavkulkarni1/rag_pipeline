@@ -17,7 +17,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 import tempfile
 from pathlib import Path
@@ -29,7 +28,6 @@ from app.ingestion.extractors import extract_document, file_format
 DEFAULT_RAW_ROOT = Path("data/raw")
 DEFAULT_OUTPUT_DIR = Path("data/processed")
 SUPPORTED_EXTENSIONS = frozenset({".pdf", ".docx", ".txt", ".md", ".markdown"})
-CHUNK_SIZE = 900
 PDF_MIN_NATIVE_CHARS = 40
 
 PAGE_REQUIRED_FIELDS = (
@@ -298,7 +296,7 @@ def ingest(raw_root: Path = DEFAULT_RAW_ROOT, output_dir: Path = DEFAULT_OUTPUT_
 
     manifest = {
         "pipeline": "stage1-ingest-documents",
-        "raw_root": "data/raw",
+        "raw_root": raw_root.as_posix(),
         "supported_extensions": sorted(SUPPORTED_EXTENSIONS),
         "chunk_size": CHUNK_SIZE,
         "pdf_min_native_chars": PDF_MIN_NATIVE_CHARS,
