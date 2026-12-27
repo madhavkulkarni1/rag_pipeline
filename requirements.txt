@@ -10,8 +10,8 @@ Pillow
 python-docx
 # Embeddings/vector retrieval
 google-genai
-qdrant-client
-# Planned AWS/relational integrations
+pgvector
+# AWS and relational integrations
 boto3
 SQLAlchemy
 psycopg[binary]
