@@ -6,6 +6,7 @@ S3 upload is opt-in. The database and AWS resources must already exist.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -208,9 +209,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.upload_s3:
             for document_id, entry in manifest.items():
                 source_path = args.raw_root / entry["relative_path"]
-                uploaded = upload_document(source_path, document_id=document_id)
-                if uploaded["sha256"] != entry["sha256"]:
+                digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
+                if digest != entry["sha256"]:
                     raise ValueError(f"Source hash changed before S3 upload: {entry['relative_path']}")
+                uploaded = upload_document(source_path, document_id=document_id)
                 entry["storage_bucket"] = uploaded["bucket"]
                 entry["storage_key"] = uploaded["key"]
 
