@@ -202,9 +202,13 @@ def main(argv: list[str] | None = None) -> int:
             + build_embedding_rows(nomic_records, NOMIC_MODEL)
         )
         expected_ids = {row["chunk_id"] for row in chunks}
-        embedded_ids = [row["chunk_id"] for row in embedding_rows]
-        if len(embedded_ids) != len(set(embedded_ids)) or set(embedded_ids) != expected_ids:
-            raise ValueError("Embedding partitions must cover every source chunk exactly once.")
+        embedding_keys = [
+            (row["chunk_id"], row["embedding_model"]) for row in embedding_rows
+        ]
+        if len(embedding_keys) != len(set(embedding_keys)) or {
+            chunk_id for chunk_id, _ in embedding_keys
+        } != expected_ids:
+            raise ValueError("Embedding rows must cover every source chunk with unique model-specific vectors.")
 
         if args.upload_s3:
             for document_id, entry in manifest.items():
@@ -212,7 +216,9 @@ def main(argv: list[str] | None = None) -> int:
                 digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
                 if digest != entry["sha256"]:
                     raise ValueError(f"Source hash changed before S3 upload: {entry['relative_path']}")
-                uploaded = upload_document(source_path, document_id=document_id)
+                uploaded = upload_document(
+                    source_path, document_id=document_id, expected_sha256=entry["sha256"]
+                )
                 entry["storage_bucket"] = uploaded["bucket"]
                 entry["storage_key"] = uploaded["key"]
 
