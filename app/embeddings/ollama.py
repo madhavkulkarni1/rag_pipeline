@@ -211,6 +211,32 @@ def embed_batch(
     ]
 
 
+def embed_query(query_text: str, model: str = MODEL, dimensions: int = DIMENSIONS, url: str = DEFAULT_URL) -> list[float]:
+    """Embed a search query in the same Nomic space using its query prefix."""
+    if not isinstance(query_text, str) or not query_text.strip():
+        raise ValueError("Query text must be a non-empty string.")
+    payload = {"model": model, "input": [QUERY_PREFIX + query_text]}
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Cannot reach Ollama at {url}: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise RuntimeError("Ollama query embedding request timed out.") from exc
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Ollama returned malformed JSON.") from exc
+    embeddings = result.get("embeddings") if isinstance(result, dict) else None
+    if not isinstance(embeddings, list) or len(embeddings) != 1:
+        raise RuntimeError("Ollama query response must contain exactly one embedding.")
+    return validate_vector(embeddings[0], dimensions, "Query embedding")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Embed chunks missing from the Gemini cache using Ollama.")
     parser.add_argument("--input", default=str(DEFAULT_INPUT))
