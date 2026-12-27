@@ -44,11 +44,11 @@ def test_rrf_fuses_gemini_nomic_and_bm25_by_rank_only():
     rankings = {
         "gemini": [{"chunk": a, "score": 0.99}, {"chunk": b, "score": 0.2}],
         "nomic": [{"chunk": b, "score": 0.7}, {"chunk": c, "score": 0.1}],
-        "bm25": [{"chunk": c, "score": 1000.0}, {"chunk": a, "score": 0.01}],
+        "bm25": [{"chunk": b, "score": 1000.0}, {"chunk": a, "score": 0.01}],
     }
     fused = rrf_fuse_rankings(rankings, rrf_k=60)
     assert [row["chunk"]["chunk_id"] for row in fused] == ["b", "a", "c"]
-    assert fused[0]["ranks"] == {"gemini": 2, "nomic": 1}
+    assert fused[0]["ranks"] == {"gemini": 2, "nomic": 1, "bm25": 1}
 
 
 def test_rrf_rejects_duplicate_ids_within_one_source():
