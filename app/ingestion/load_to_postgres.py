@@ -156,7 +156,7 @@ def persist_corpus(
                     "page_number": statement.excluded.page_number,
                     "chunk_index": statement.excluded.chunk_index,
                     "text": statement.excluded.text,
-                    "metadata": statement.excluded.metadata,
+                    "metadata": statement.excluded["metadata"],
                 },
             )
         )
