@@ -38,5 +38,17 @@ def test_search_route_returns_ranked_results(monkeypatch):
 
 
 def test_search_route_rejects_invalid_top_k():
-    response = TestClient(app).post("/search", json={"query": "policy", "top_k": 0})
+    # FastAPI resolves dependencies even when request-body validation fails.
+    # Override the database dependency so this validation test remains offline.
+    def fake_session():
+        yield object()
+
+    app.dependency_overrides[search_route.get_db_session] = fake_session
+    try:
+        response = TestClient(app).post(
+            "/search", json={"query": "policy", "top_k": 0}
+        )
+    finally:
+        app.dependency_overrides.pop(search_route.get_db_session, None)
+
     assert response.status_code == 422
