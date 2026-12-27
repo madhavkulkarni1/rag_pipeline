@@ -39,6 +39,7 @@ def upload_document(
     document_id: str,
     bucket: str | None = None,
     region: str | None = None,
+    expected_sha256: str | None = None,
     client: Any | None = None,
 ) -> dict[str, str]:
     """Upload one original file privately and return its object reference."""
@@ -50,6 +51,8 @@ def upload_document(
         raise RuntimeError("S3_BUCKET is not configured.")
 
     digest = _sha256_file(path)
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError(f"Source hash mismatch before S3 upload: {path.name}")
     key = build_document_object_key(document_id, path.name)
     s3 = client or boto3.client("s3", region_name=region or settings.aws_region)
     s3.upload_file(
