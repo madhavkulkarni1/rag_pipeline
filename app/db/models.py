@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
     Text,
     UniqueConstraint,
@@ -73,7 +74,7 @@ class Chunk(Base):
     chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     chunk_metadata: Mapped[dict[str, Any]] = mapped_column(
-        "metadata", __import__("sqlalchemy").JSON, nullable=False, default=dict
+        "metadata", JSON, nullable=False, default=dict
     )
 
     document: Mapped[Document] = relationship(back_populates="chunks")
