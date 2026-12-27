@@ -24,6 +24,8 @@ def retrieve_hybrid(
     gemini_weight: float = 1.0,
     nomic_weight: float = 1.0,
     lexical_weight: float = 1.0,
+    include_gemini: bool = True,
+    include_nomic: bool = True,
 ) -> list[dict[str, Any]]:
     """Retrieve across Gemini, Nomic, and BM25; fuse ranks, never raw scores."""
     if not isinstance(query_text, str) or not query_text.strip():
@@ -48,50 +50,49 @@ def retrieve_hybrid(
         query_text, build_lexical_index(lexical_chunks)
     )
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is required for Gemini-space retrieval.")
-    gemini_query = gemini.embed_query(query_text, api_key)
-    gemini_rows = similarity_search(
-        session, model=GEMINI_MODEL, query_vector=gemini_query, limit=len(chunks)
-    )
-    gemini_ranked = [
-        {
-            "score": row["similarity"],
-            "chunk": {
-                "chunk_id": row["chunk"].chunk_id,
-                "text": row["chunk"].text,
-                "source_file": row["chunk"].source_file,
-                "page_number": row["chunk"].page_number,
-            },
-        }
-        for row in gemini_rows
-    ]
+    rankings: dict[str, list[dict[str, Any]]] = {"bm25": lexical_ranked}
+    weights = {"bm25": lexical_weight}
 
-    nomic_query = ollama.embed_query(query_text)
-    nomic_rows = similarity_search(
-        session, model=NOMIC_MODEL, query_vector=nomic_query, limit=len(chunks)
-    )
-    nomic_ranked = [
-        {
-            "score": row["similarity"],
-            "chunk": {
-                "chunk_id": row["chunk"].chunk_id,
-                "text": row["chunk"].text,
-                "source_file": row["chunk"].source_file,
-                "page_number": row["chunk"].page_number,
-            },
-        }
-        for row in nomic_rows
-    ]
+    if include_gemini:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY is required when include_gemini=True.")
+        gemini_query = gemini.embed_query(query_text, api_key)
+        gemini_rows = similarity_search(
+            session, model=GEMINI_MODEL, query_vector=gemini_query, limit=len(chunks)
+        )
+        rankings["gemini"] = [
+            {
+                "score": row["similarity"],
+                "chunk": {
+                    "chunk_id": row["chunk"].chunk_id,
+                    "text": row["chunk"].text,
+                    "source_file": row["chunk"].source_file,
+                    "page_number": row["chunk"].page_number,
+                },
+            }
+            for row in gemini_rows
+        ]
+        weights["gemini"] = gemini_weight
 
-    fused = rrf_fuse_rankings(
-        {"gemini": gemini_ranked, "nomic": nomic_ranked, "bm25": lexical_ranked},
-        rrf_k=rrf_k,
-        weights={
-            "gemini": gemini_weight,
-            "nomic": nomic_weight,
-            "bm25": lexical_weight,
-        },
-    )
+    if include_nomic:
+        nomic_query = ollama.embed_query(query_text)
+        nomic_rows = similarity_search(
+            session, model=NOMIC_MODEL, query_vector=nomic_query, limit=len(chunks)
+        )
+        rankings["nomic"] = [
+            {
+                "score": row["similarity"],
+                "chunk": {
+                    "chunk_id": row["chunk"].chunk_id,
+                    "text": row["chunk"].text,
+                    "source_file": row["chunk"].source_file,
+                    "page_number": row["chunk"].page_number,
+                },
+            }
+            for row in nomic_rows
+        ]
+        weights["nomic"] = nomic_weight
+
+    fused = rrf_fuse_rankings(rankings, rrf_k=rrf_k, weights=weights)
     return fused[:top_k]
