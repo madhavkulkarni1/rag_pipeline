@@ -83,3 +83,23 @@ def test_load_gemini_excluded_keys_reads_only_matching_cache_entries(tmp_path: P
         encoding="utf-8",
     )
     assert ollama.load_gemini_excluded_keys(path) == {"a" * 64}
+
+def test_embed_query_uses_nomic_query_prefix(monkeypatch):
+    captured = {}
+    vector = [0.2] * 768
+
+    class Response:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps({"embeddings": [vector]}).encode("utf-8")
+
+    def fake_urlopen(request, timeout):
+        captured["payload"] = json.loads(request.data)
+        return Response()
+
+    monkeypatch.setattr(ollama.urllib.request, "urlopen", fake_urlopen)
+    assert ollama.embed_query("find the retention policy") == vector
+    assert captured["payload"]["input"] == ["search_query: find the retention policy"]
