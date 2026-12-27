@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from functools import lru_cache
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
@@ -20,14 +21,18 @@ def build_engine(database_url: str | None = None) -> Engine:
     return create_engine(url, pool_pre_ping=True)
 
 
+@lru_cache(maxsize=1)
+def get_engine() -> Engine:
+    return build_engine()
+
+
 def build_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
 def get_db_session() -> Generator[Session, None, None]:
     """FastAPI dependency. The caller owns transaction boundaries."""
-    engine = build_engine()
-    factory = build_session_factory(engine)
+    factory = build_session_factory(get_engine())
     with factory() as session:
         yield session
 
