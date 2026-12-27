@@ -12,13 +12,13 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
-    JSON,
     String,
     Text,
     UniqueConstraint,
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -74,7 +74,7 @@ class Chunk(Base):
     chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     chunk_metadata: Mapped[dict[str, Any]] = mapped_column(
-        "metadata", JSON, nullable=False, default=dict
+        "metadata", JSONB, nullable=False, default=dict
     )
 
     document: Mapped[Document] = relationship(back_populates="chunks")
@@ -93,7 +93,6 @@ class ChunkEmbedding(Base):
             name="ck_chunk_embeddings_model",
         ),
         CheckConstraint("embedding_dimensions = 768", name="ck_chunk_embeddings_dimensions"),
-        UniqueConstraint("chunk_id", "embedding_model", name="uq_chunk_model_embedding"),
         Index(
             "ix_chunk_embeddings_gemini_cosine",
             "embedding",
